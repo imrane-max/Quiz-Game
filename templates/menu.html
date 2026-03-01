@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ Quiz Game - Menu</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="card menu-card">
+            <h1>⚡ QUIZ MENU ⚡</h1>
+            <p class="welcome-text">Welcome, <strong>{{ user.split('@')[0] }}</strong>!</p>
+            
+            <div class="menu-buttons">
+                <a href="{{ url_for('quiz', level=1) }}" class="btn btn-success">▶ PLAY QUIZ</a>
+                <a href="{{ url_for('leaderboard') }}" class="btn btn-info">🏆 LEADERBOARD</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-danger">↪ LOGOUT</a>
+            </div>
+            
+            <div class="info-box">
+                <h3>Game Features:</h3>
+                <ul>
+                    <li>✅ 100 Questions across 10 Levels</li>
+                    <li>✅ Track your best scores</li>
+                    <li>✅ Compete on leaderboard</li>
+                    <li>✅ Secure login/signup</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

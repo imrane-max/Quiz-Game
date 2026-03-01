@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ Quiz Game - Level {{ level }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="card quiz-card">
+            <div class="quiz-header">
+                <h2>Level {{ level }} - Question <span id="currentQuestion">1</span>/{{ questions|length }}</h2>
+                <div class="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+            </div>
+            
+            <div id="quizContent">
+                <h3 id="question"></h3>
+                <div id="options" class="options"></div>
+                <div id="feedback" class="feedback"></div>
+                <button id="nextBtn" class="btn btn-primary" style="display:none;">NEXT →</button>
+            </div>
+            
+            <div id="results" class="results" style="display:none;">
+                <h2>Level {{ level }} Complete!</h2>
+                <p id="scoreText"></p>
+                <div>
+                    <a href="{{ url_for('menu') }}" class="btn btn-success">BACK TO MENU</a>
+                    {% if level < 10 %}
+                    <a href="{{ url_for('quiz', level=level+1) }}" class="btn btn-info">NEXT LEVEL →</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const questions = {{ questions | tojson }};
+        let currentIndex = 0;
+        let score = 0;
+        let answered = false;
+        
+        function loadQuestion() {
+            const q = questions[currentIndex];
+            document.getElementById('question').textContent = q.q;
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            
+            q.o.forEach((option, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = String.fromCharCode(65 + i) + ') ' + option;
+                btn.onclick = () => selectAnswer(i);
+                optionsDiv.appendChild(btn);
+            });
+            
+            document.getElementById('currentQuestion').textContent = currentIndex + 1;
+            document.getElementById('progress').style.width = ((currentIndex + 1) / questions.length * 100) + '%';
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('nextBtn').style.display = 'none';
+            answered = false;
+        }
+        
+        function selectAnswer(index) {
+            if (answered) return;
+            answered = true;
+            
+            const q = questions[currentIndex];
+            const optionBtns = document.querySelectorAll('.option-btn');
+            
+            if (index === q.a) {
+                score++;
+                optionBtns[index].classList.add('correct');
+                document.getElementById('feedback').textContent = '✓ Correct!';
+                document.getElementById('feedback').className = 'feedback success';
+            } else {
+                optionBtns[index].classList.add('wrong');
+                optionBtns[q.a].classList.add('correct');
+                document.getElementById('feedback').textContent = '✗ Wrong! Correct answer: ' + String.fromCharCode(65 + q.a);
+                document.getElementById('feedback').className = 'feedback error';
+            }
+            
+            if (currentIndex < questions.length - 1) {
+                document.getElementById('nextBtn').style.display = 'block';
+            } else {
+                setTimeout(showResults, 1500);
+            }
+        }
+        
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            currentIndex++;
+            if (currentIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+        
+        async function showResults() {
+            const percentage = Math.round(score / questions.length * 100);
+            document.getElementById('quizContent').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('scoreText').textContent = `You scored ${score}/${questions.length} (${percentage}%)`;
+            
+            // Save score
+            try {
+                await fetch('/api/save-score', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        level: {{ level }},
+                        score: score,
+                        percentage: percentage
+                    })
+                });
+            } catch (error) {
+                console.log('Error saving score');
+            }
+        }
+        
+        loadQuestion();
+    </script>
+</body>
+</html>

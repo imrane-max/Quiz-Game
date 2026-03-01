@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ Quiz Game - Leaderboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="card leaderboard-card">
+            <h1>🏆 LEADERBOARD 🏆</h1>
+            
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Player</th>
+                        <th>Best Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in leaderboard %}
+                    <tr>
+                        <td>#{{ loop.index }}</td>
+                        <td>{{ entry.username }}</td>
+                        <td class="score">{{ entry.best_score }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <div class="leaderboard-footer">
+                <a href="{{ url_for('menu') }}" class="btn btn-info">← BACK TO MENU</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
